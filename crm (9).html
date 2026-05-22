@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Novicell brand palette */
+    --bg: #f2f2f2;
+    --surface: #ffffff;
+    --surface2: #eaeaea;
+    --border: #e0e0e0;
+    --accent: #c80046;       /* Novicell red */
+    --accent-dark: #7c0435;  /* berry */
+    --accent-deep: #510035;  /* plum */
+    --accent2: #75bc7f;      /* spearmint */
+    --accent3: #c0e3de;      /* longfarm-blue */
+    --text: #232323;         /* pepper */
+    --muted: #909090;        /* taupe gray */
+    --muted2: #bbbbbb;       /* gray */
+    --danger: #c80046;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 14px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 24px;
+    height: 56px;
+    border-bottom: 1px solid var(--border);
+    background: var(--accent-deep);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 4px rgba(81,0,53,0.12);
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .logo span { color: rgba(255,255,255,0.55); font-weight: 500; font-size: 0.95rem; }
+  .nav-tabs { display: flex; gap: 2px; flex: 1; }
+  .nav-tab {
+    padding: 6px 16px;
+    border: none;
+    background: none;
+    color: rgba(255,255,255,0.6);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+  .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.1); }
+  .nav-tab.active { color: #fff; background: rgba(255,255,255,0.15); }
+  .topbar-actions { display: flex; gap: 8px; margin-left: auto; }
+  .search-bar {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    padding: 6px 12px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    width: 200px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .search-bar:focus { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.18); }
+  .search-bar::placeholder { color: rgba(255,255,255,0.4); }
+
+  /* LAYOUT */
+  .app { display: flex; flex: 1; height: calc(100vh - 56px); overflow: hidden; }
+  .sidebar {
+    width: 280px;
+    min-width: 280px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .sidebar-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+  }
+  .sidebar-title { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+  .btn-add {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 5px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-add:hover { background: var(--accent-dark); }
+  .contact-list { overflow-y: auto; flex: 1; background: var(--surface); }
+  .contact-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.12s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .contact-item:hover { background: var(--bg); }
+  .contact-item.active { background: rgba(200,0,70,0.05); border-left: 3px solid var(--accent); }
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .contact-info { flex: 1; min-width: 0; }
+  .contact-name { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .contact-company { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .contact-badges { display: flex; gap: 4px; flex-shrink: 0; }
+  .badge {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+
+  /* MAIN */
+  .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; background: var(--bg); }
+  .empty-state {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: var(--muted2); gap: 10px;
+  }
+  .empty-icon { font-size: 3rem; opacity: 0.25; }
+  .empty-label { font-size: 0.85rem; color: var(--muted); }
+
+  /* CONTACT DETAIL */
+  .contact-detail { flex: 1; display: flex; flex-direction: column; background: var(--surface); margin: 16px; border-radius: 10px; border: 1px solid var(--border); overflow: hidden; }
+  .detail-header {
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 16px;
+    background: var(--surface);
+  }
+  .detail-avatar {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; font-weight: 700;
+  }
+  .detail-meta { flex: 1; }
+  .detail-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: var(--text);
+  }
+  .detail-company { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+  .detail-actions { display: flex; gap: 8px; }
+  .btn-icon {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-icon:hover { border-color: var(--accent); color: var(--accent); background: rgba(200,0,70,0.04); }
+  .btn-danger:hover { border-color: var(--danger); color: var(--danger); background: rgba(200,0,70,0.04); }
+
+  /* TABS */
+  .detail-tabs {
+    display: flex; gap: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    background: var(--surface);
+  }
+  .detail-tab {
+    padding: 11px 18px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .detail-tab:hover { color: var(--text); }
+  .detail-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* PANELS */
+  .panel { padding: 24px 28px; display: none; background: var(--surface); }
+  .panel.active { display: block; }
+
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field-label { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+  .field-value { font-size: 0.88rem; color: var(--text); }
+  .field-input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 11px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  .field-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,0,70,0.08); }
+  .field-input::placeholder { color: var(--muted2); }
+
+  /* NOTES */
+  .notes-area { display: flex; flex-direction: column; gap: 12px; }
+  .note-composer {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .note-textarea {
+    background: none;
+    border: none;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    width: 100%;
+    resize: none;
+    min-height: 80px;
+    outline: none;
+  }
+  .note-textarea::placeholder { color: var(--muted2); }
+  .note-composer-footer {
+    padding: 8px 12px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 8px;
+    background: var(--surface2);
+  }
+  .note-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    position: relative;
+  }
+  .note-item:hover .note-delete { opacity: 1; }
+  .note-timestamp { font-size: 0.7rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+  .note-text { font-size: 0.85rem; line-height: 1.65; white-space: pre-wrap; color: var(--text); }
+  .note-delete {
+    position: absolute; top: 10px; right: 10px;
+    background: none; border: none;
+    color: var(--muted2); cursor: pointer;
+    font-size: 0.75rem; opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .note-delete:hover { color: var(--danger); background: rgba(200,0,70,0.08); }
+
+  /* TASKS */
+  .tasks-area { display: flex; flex-direction: column; gap: 10px; }
+  .task-composer { display: flex; gap: 8px; align-items: center; }
+  .task-composer .field-input { flex: 1; }
+  .task-date-input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 140px;
+  }
+  .task-date-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,0,70,0.08); }
+  .task-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    transition: border-color 0.15s;
+  }
+  .task-item:hover { border-color: var(--muted2); }
+  .task-item.done { opacity: 0.5; }
+  .task-check {
+    width: 17px; height: 17px;
+    border: 1.5px solid var(--muted2);
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    background: none;
+  }
+  .task-check:hover { border-color: var(--accent); }
+  .task-check.checked { background: var(--accent); border-color: var(--accent); }
+  .task-check.checked::after { content: '✓'; font-size: 0.65rem; color: #fff; font-weight: 700; }
+  .task-label { flex: 1; font-size: 0.85rem; }
+  .task-item.done .task-label { text-decoration: line-through; color: var(--muted); }
+  .task-due { font-size: 0.72rem; color: var(--muted); white-space: nowrap; font-weight: 500; }
+  .task-due.overdue { color: var(--danger); }
+  .task-delete {
+    background: none; border: none; color: var(--muted2);
+    font-size: 0.75rem; opacity: 0;
+    transition: opacity 0.15s;
+    padding: 2px 6px;
+  }
+  .task-item:hover .task-delete { opacity: 1; }
+  .task-delete:hover { color: var(--danger); }
+
+  /* TASKS VIEW (global) */
+  .tasks-view { padding: 24px 28px; display: none; flex-direction: column; gap: 16px; }
+  .tasks-view.active { display: flex; }
+  .section-title {
+    font-size: 0.7rem; color: var(--muted);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+  }
+  .tasks-group { display: flex; flex-direction: column; gap: 6px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(35,35,35,0.45);
+    display: none; align-items: center; justify-content: center;
+    z-index: 200;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    width: 420px;
+    display: flex; flex-direction: column; gap: 16px;
+    animation: modal-in 0.15s ease;
+    box-shadow: 0 8px 32px rgba(81,0,53,0.12);
+  }
+  @keyframes modal-in {
+    from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+  .btn-cancel {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 8px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-cancel:hover { border-color: var(--text); color: var(--text); }
+  .btn-save {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-save:hover { background: var(--accent-dark); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--muted2); border-radius: 2px; }
+
+  /* STATUS */
+  .status-select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 11px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    width: 100%;
+    cursor: pointer;
+  }
+  .status-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,0,70,0.08); }
+  .tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+  .tag-lead     { background: rgba(192,227,222,0.6); color: #2a6b65; }
+  .tag-customer { background: rgba(117,188,127,0.2); color: #2d7a3a; }
+  .tag-inactive { background: var(--surface2); color: var(--muted); }
+  .tag-prospect { background: rgba(200,0,70,0.1); color: var(--accent); }
+
+  /* LINKS */
+  .links-area { display: flex; flex-direction: column; gap: 20px; }
+  .links-section { display: flex; flex-direction: column; gap: 8px; }
+  .links-section-header {
+    display: flex; align-items: center; gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .links-section-icon {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .jira-icon { background: rgba(38,132,255,0.12); color: #2684ff; }
+  .sp-icon   { background: rgba(0,120,212,0.12);  color: #0078d4; }
+  .cert-icon { background: rgba(200,0,70,0.1); color: var(--accent); }
+  .juro-icon { background: rgba(80,60,200,0.12); color: #503cc8; }
+  .links-section-title { font-size: 0.82rem; font-weight: 600; flex: 1; color: var(--text); }
+  .btn-add-link {
+    background: none; border: 1px solid var(--border);
+    color: var(--muted); border-radius: 5px;
+    padding: 4px 10px; font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem; font-weight: 500; cursor: pointer; transition: all 0.15s;
+  }
+  .btn-add-link:hover { border-color: var(--accent); color: var(--accent); }
+  .links-list { display: flex; flex-direction: column; gap: 6px; }
+  .link-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 12px;
+    transition: border-color 0.15s;
+  }
+  .link-item:hover { border-color: var(--muted2); }
+  .link-icon { font-size: 0.8rem; opacity: 0.4; flex-shrink: 0; }
+  .link-label { flex: 1; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+  .link-url {
+    font-size: 0.7rem; color: #0078d4;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 200px; text-decoration: none;
+  }
+  .link-url:hover { text-decoration: underline; }
+  .link-open {
+    background: none; border: 1px solid var(--border);
+    color: var(--muted); border-radius: 5px;
+    padding: 3px 9px; font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem; font-weight: 500; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center;
+    transition: all 0.15s; flex-shrink: 0;
+  }
+  .link-open:hover { border-color: var(--accent); color: var(--accent); background: rgba(200,0,70,0.04); }
+  .link-delete {
+    background: none; border: none; color: var(--muted2);
+    cursor: pointer; font-size: 0.75rem; opacity: 0;
+    padding: 2px 6px; transition: opacity 0.15s; flex-shrink: 0;
+  }
+  .link-item:hover .link-delete { opacity: 1; }
+  .link-delete:hover { color: var(--danger); }
+  .links-empty { font-size: 0.82rem; color: var(--muted); padding: 6px 0; }
+
+  /* QUICK LINKS TABLE */
+  .quick-links-table {
+    display: flex; flex-direction: column; gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden;
+    margin-top: 2px;
+  }
+  .quick-link-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    transition: background 0.12s;
+  }
+  .quick-link-row:last-child { border-bottom: none; }
+  .quick-link-row:hover { background: var(--bg); }
+  .quick-link-icon {
+    width: 22px; height: 22px; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.68rem; font-weight: 700; flex-shrink: 0;
+  }
+  .quick-link-name {
+    width: 76px; flex-shrink: 0;
+    font-size: 0.78rem; font-weight: 600; color: var(--text);
+  }
+  .quick-link-url {
+    flex: 1; font-size: 0.8rem; color: var(--accent);
+    text-decoration: none; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .quick-link-url:hover { text-decoration: underline; }
+  .quick-link-empty { flex: 1; font-size: 0.78rem; color: var(--muted2); }
+  .quick-link-open { font-size: 0.75rem; color: var(--muted); flex-shrink: 0; }
+  .quick-link-add {
+    background: none; border: 1px solid var(--border);
+    color: var(--muted); border-radius: 4px;
+    padding: 2px 8px; font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem; font-weight: 500; cursor: pointer;
+    transition: all 0.15s; flex-shrink: 0;
+  }
+  .quick-link-add:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* INFO TWO-COLUMN LAYOUT */
+  .info-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+  .info-section-label {
+    font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 12px;
+  }
+  .info-left { display: flex; flex-direction: column; }
+  .info-right { display: flex; flex-direction: column; }
+
+  /* ACTIVITY FEED */
+  .feed-grouped { display: flex; flex-direction: column; gap: 6px; }
+  .feed-section {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .feed-section-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 12px;
+    cursor: pointer;
+    user-select: none;
+    background: var(--surface);
+    transition: background 0.12s;
+  }
+  .feed-section-header:hover { background: var(--bg); }
+  .feed-section-title { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); flex: 1; }
+  .feed-section-count {
+    font-size: 0.68rem; font-weight: 700;
+    padding: 1px 7px; border-radius: 10px;
+  }
+  .feed-section-chevron {
+    font-size: 1rem; color: var(--muted); transition: transform 0.2s;
+    line-height: 1;
+  }
+  .feed-section.collapsed .feed-section-chevron { transform: rotate(90deg); }
+  .feed-section.collapsed .feed-section-body { display: none; }
+  .feed-section-body { border-top: 1px solid var(--border); }
+
+  .feed { display: flex; flex-direction: column; }
+  .feed-item {
+    display: flex; gap: 10px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 5px;
+  }
+  .feed-dot-note     { background: var(--accent-dark); }
+  .feed-dot-task     { background: var(--accent2); }
+  .feed-dot-overdue  { background: var(--danger); }
+  .feed-dot-done     { background: var(--muted2); }
+  .feed-dot-link     { background: #c0e3de; border: 1px solid #aac; }
+  .feed-body { flex: 1; min-width: 0; }
+  .feed-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .feed-title { font-size: 0.82rem; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .feed-time { font-size: 0.7rem; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+  .feed-sub { font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
+  .feed-empty { font-size: 0.78rem; color: var(--muted2); padding: 9px 12px; }
+
+  /* CONTACT CARD ACTIVITY */
+  .contact-activity {
+    font-size: 0.72rem; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-top: 3px; max-width: 200px;
+  }
+  .badge-pill {
+    font-size: 0.68rem; font-weight: 600;
+    padding: 2px 7px; border-radius: 10px;
+    background: rgba(200,0,70,0.08); color: var(--accent);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .badge-overdue { background: rgba(200,0,70,0.15); color: var(--danger); }
+
+  /* CONTACT PERSONS */
+  .cp-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px; margin-bottom: 6px;
+  }
+  .cp-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 700; flex-shrink: 0;
+  }
+  .cp-info { flex: 1; min-width: 0; }
+  .cp-name { font-size: 0.83rem; font-weight: 600; }
+  .cp-sub  { font-size: 0.72rem; color: var(--muted); }
+  .cp-actions { display: flex; gap: 4px; flex-shrink: 0; }
+  .cp-btn {
+    background: none; border: 1px solid var(--border);
+    border-radius: 4px; padding: 3px 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.7rem;
+    cursor: pointer; color: var(--muted); transition: all 0.15s;
+  }
+  .cp-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .cp-btn.del:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* ACTIVITY TAGS */
+  .tag-input-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 10px; }
+  .act-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(200,0,70,0.08); color: var(--accent);
+    border: 1px solid rgba(200,0,70,0.2);
+    border-radius: 20px; padding: 3px 10px;
+    font-size: 0.78rem; font-weight: 600;
+  }
+  .act-tag button {
+    background: none; border: none; cursor: pointer;
+    color: var(--accent); font-size: 0.7rem; padding: 0; line-height: 1;
+    opacity: 0.6; transition: opacity 0.15s;
+  }
+  .act-tag button:hover { opacity: 1; }
+
+  /* LINE LISTS (ressourcer / aftaleramme) */
+  .linelist-wrap { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+  .linelist-item {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 10px;
+    font-size: 0.83rem;
+  }
+  .linelist-item span { flex: 1; }
+  .linelist-item .edit-inline {
+    flex: 1; background: none; border: none; outline: none;
+    font-family: 'DM Sans', sans-serif; font-size: 0.83rem;
+    color: var(--text);
+  }
+  .linelist-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted2); font-size: 0.75rem;
+    padding: 1px 5px; border-radius: 3px; transition: all 0.15s;
+  }
+  .linelist-btn:hover { color: var(--danger); }
+  .linelist-btn.edit-btn:hover { color: var(--accent); }
+  .linelist-composer { margin-top: 2px; }
+
+  /* FREETEXT */
+  .freetext-area {
+    width: 100%; min-height: 100px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+    color: var(--text); resize: vertical; outline: none;
+    transition: border-color 0.2s;
+    margin-top: 2px;
+  }
+  .freetext-area:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,0,70,0.08); }
+  .freetext-area::placeholder { color: var(--muted2); }
+
+  /* SECTION HEADERS WITH PLUS BUTTON */
+  .info-block-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .plus-btn {
+    width: 22px; height: 22px;
+    border-radius: 50%; border: 1.5px solid var(--border);
+    background: none; color: var(--muted);
+    font-size: 0.85rem; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; flex-shrink: 0; padding: 0;
+  }
+  .plus-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(200,0,70,0.05); }
+
+  /* COLLAPSIBLE NOTES */
+  .note-header-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .note-collapsible .note-header-row { cursor: pointer; }
+  .note-collapsible .note-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+  .note-collapsible.expanded .note-text {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+  .note-chevron {
+    font-size: 1rem; color: var(--muted); transition: transform 0.2s;
+    flex-shrink: 0; margin-left: 6px;
+  }
+  .note-collapsible.expanded .note-chevron { transform: rotate(90deg); }
+
+  .see-all-notes-btn {
+    display: block; width: 100%;
+    margin-top: 8px; padding: 7px 12px;
+    background: none; border: 1px solid var(--border);
+    border-radius: 6px; text-align: center;
+    font-family: 'DM Sans', sans-serif; font-size: 0.78rem;
+    font-weight: 600; color: var(--accent); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .see-all-notes-btn:hover { background: rgba(200,0,70,0.05); border-color: var(--accent); }
+
+  /* empty tasks */
+  .no-tasks { color: var(--muted); font-size: 0.82rem; padding: 12px 0; }
+
+  /* global tasks header */
+  .global-tasks-header {
+    padding: 20px 28px 0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .global-tasks-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo"><img src="data:image/jpeg;base64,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" alt="Novicell" style="height:28px;width:auto;object-fit:contain;filter:brightness(0) invert(1)"> <span>Kundeoverblik — Lasse</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchView('contacts')">Kontakter</button>
+    <button class="nav-tab" onclick="switchView('tasks')">Opgaver</button>
+  </div>
+  <input class="search-bar" type="text" placeholder="Søg kontakter..." id="searchInput" oninput="renderContactList()">
+  <button class="btn-add" onclick="openAddModal()">+ Ny kontakt</button>
+</div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-title">Alle kontakter</span>
+      <span id="contactCount" style="font-size:0.72rem;color:var(--muted)"></span>
+    </div>
+    <div class="contact-list" id="contactList"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="mainArea">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">◎</div>
+      <div class="empty-label">Vælg en kontakt for at se detaljer</div>
+    </div>
+
+    <!-- CONTACT DETAIL -->
+    <div class="contact-detail" id="contactDetail" style="display:none">
+      <div class="detail-header">
+        <div class="detail-avatar" id="detailAvatar"></div>
+        <div class="detail-meta">
+          <div class="detail-name" id="detailName"></div>
+          <div class="detail-company" id="detailCompany"></div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn-icon" onclick="openEditModal()">Rediger</button>
+          <button class="btn-icon btn-danger" onclick="deleteContact()">Slet</button>
+        </div>
+      </div>
+
+      <div class="detail-tabs">
+        <button class="detail-tab active" onclick="switchTab('info')">Info</button>
+        <button class="detail-tab" onclick="switchTab('notes')">Noter</button>
+        <button class="detail-tab" onclick="switchTab('tasks')">Opgaver</button>
+        <button class="detail-tab" onclick="switchTab('links')">Links</button>
+      </div>
+
+      <!-- INFO TAB -->
+      <div class="panel active" id="tab-info">
+        <div class="info-layout">
+          <div class="info-left">
+
+            <!-- STAMDATA -->
+            <div class="info-block-header">
+              <span class="info-section-label">Stamdata</span>
+            </div>
+            <div class="field-grid" id="infoGrid"></div>
+
+            <!-- KONTAKTPERSONER -->
+            <div class="info-block-header" style="margin-top:20px">
+              <span class="info-section-label">Kontaktpersoner</span>
+              <button class="plus-btn" onclick="openContactPersonModal()" title="Tilføj kontaktperson">＋</button>
+            </div>
+            <div id="contactPersonsList"></div>
+
+            <!-- KUNDEOVERBLIK -->
+            <div class="info-block-header" style="margin-top:20px">
+              <span class="info-section-label">Kundeoverblik</span>
+            </div>
+            <textarea class="freetext-area" id="freetextArea" placeholder="Skriv en opsummering af kunden..." onblur="saveFreetext()"></textarea>
+
+            <!-- AFTALERAMME -->
+            <div class="info-block-header" style="margin-top:20px">
+              <span class="info-section-label">Aftaleramme</span>
+              <button class="plus-btn" onclick="showLineInput('aftale')" title="Tilføj linje">＋</button>
+            </div>
+            <div class="linelist-wrap" id="aftaleList"></div>
+            <div id="aftaleInputWrap" style="display:none;margin-top:4px">
+              <input class="field-input" id="aftaleInput" placeholder="Tilføj aftalelinje — tryk Enter eller Esc">
+            </div>
+
+            <!-- RESSOURCER -->
+            <div class="info-block-header" style="margin-top:20px">
+              <span class="info-section-label">Ressourcer</span>
+              <button class="plus-btn" onclick="showLineInput('resources')" title="Tilføj ressource">＋</button>
+            </div>
+            <div class="linelist-wrap" id="resourcesList"></div>
+            <div id="resourcesInputWrap" style="display:none;margin-top:4px">
+              <input class="field-input" id="resourceInput" placeholder="Tilføj person / ressource — tryk Enter eller Esc">
+            </div>
+
+            <!-- AKTIVITETER -->
+            <div class="info-block-header" style="margin-top:20px">
+              <span class="info-section-label">Aktiviteter</span>
+              <button class="plus-btn" onclick="showTagInput()" title="Tilføj aktivitet">＋</button>
+            </div>
+            <div class="tag-list" id="activityTagList"></div>
+            <div id="tagInputWrap" style="display:none;margin-top:6px">
+              <input class="field-input" id="activityTagInput" placeholder="Skriv navn — tryk Enter eller Esc">
+            </div>
+
+            <!-- HURTIGLINKS -->
+            <div class="info-block-header" style="margin-top:20px">
+              <span class="info-section-label">Hurtiglinks</span>
+            </div>
+            <div id="quickLinksBlock"></div>
+
+          </div>
+          <div class="info-right">
+            <div class="info-block-header">
+              <span class="info-section-label">Aktivitetsfeed</span>
+            </div>
+            <div id="activityFeed"></div>
+
+            <!-- NOTER PÅ INFO-FANEN -->
+            <div class="info-block-header" style="margin-top:20px">
+              <span class="info-section-label">Noter</span>
+              <button class="plus-btn" onclick="toggleInfoNoteComposer()" title="Tilføj note">＋</button>
+            </div>
+            <div id="infoNoteComposer" style="display:none;margin-bottom:10px">
+              <div class="note-composer">
+                <textarea class="note-textarea" id="infoNoteInput" placeholder="Skriv en note..."></textarea>
+                <div class="note-composer-footer">
+                  <button class="btn-cancel" onclick="toggleInfoNoteComposer()">Annuller</button>
+                  <button class="btn-save" onclick="addInfoNote()">Gem</button>
+                </div>
+              </div>
+            </div>
+            <div id="infoNotesList"></div>
+
+            <!-- OPGAVER VIA FEED -->
+            <div id="infoTasksList" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTES TAB -->
+      <div class="panel" id="tab-notes">
+        <div class="notes-area">
+          <div class="note-composer">
+            <textarea class="note-textarea" id="noteInput" placeholder="Skriv en note..."></textarea>
+            <div class="note-composer-footer">
+              <button class="btn-save" onclick="addNote()">Gem note</button>
+            </div>
+          </div>
+          <div id="notesList"></div>
+        </div>
+      </div>
+
+      <!-- TASKS TAB -->
+      <div class="panel" id="tab-tasks">
+        <div class="tasks-area">
+          <div class="task-composer">
+            <input class="field-input" type="text" id="taskInput" placeholder="Ny opgave..." onkeydown="if(event.key==='Enter')addTask()">
+            <input class="task-date-input" type="date" id="taskDate">
+            <button class="btn-save" onclick="addTask()">Tilføj</button>
+          </div>
+          <div id="tasksList"></div>
+        </div>
+      </div>
+
+      <!-- LINKS TAB -->
+      <div class="panel" id="tab-links">
+        <div class="links-area">
+          <div class="links-section">
+            <div class="links-section-header">
+              <div class="links-section-icon jira-icon">J</div>
+              <span class="links-section-title">Jira</span>
+              <button class="btn-add-link" onclick="openLinkModal('jira')">+ Tilføj</button>
+            </div>
+            <div class="links-list" id="links-jira"></div>
+          </div>
+          <div class="links-section">
+            <div class="links-section-header">
+              <div class="links-section-icon sp-icon">S</div>
+              <span class="links-section-title">SharePoint</span>
+              <button class="btn-add-link" onclick="openLinkModal('sharepoint')">+ Tilføj</button>
+            </div>
+            <div class="links-list" id="links-sharepoint"></div>
+          </div>
+          <div class="links-section">
+            <div class="links-section-header">
+              <div class="links-section-icon cert-icon">C</div>
+              <span class="links-section-title">Certinia</span>
+              <button class="btn-add-link" onclick="openLinkModal('certinia')">+ Tilføj</button>
+            </div>
+            <div class="links-list" id="links-certinia"></div>
+          </div>
+          <div class="links-section">
+            <div class="links-section-header">
+              <div class="links-section-icon juro-icon">Ju</div>
+              <span class="links-section-title">Juro</span>
+              <button class="btn-add-link" onclick="openLinkModal('juro')">+ Tilføj</button>
+            </div>
+            <div class="links-list" id="links-juro"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GLOBAL TASKS VIEW -->
+    <div class="tasks-view" id="tasksView">
+      <div class="global-tasks-header">
+        <div class="global-tasks-title">Alle opgaver</div>
+      </div>
+      <div style="padding: 0 28px">
+        <div id="globalTasksContainer"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT PERSON MODAL -->
+<div class="modal-overlay" id="cpModalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="cpModalTitle">Tilføj kontaktperson</div>
+    <div class="field-grid">
+      <div class="field" style="grid-column:1/-1">
+        <label class="field-label">Navn</label>
+        <input class="field-input" id="cp-name" placeholder="Fulde navn">
+      </div>
+      <div class="field">
+        <label class="field-label">Titel / rolle</label>
+        <input class="field-input" id="cp-title" placeholder="f.eks. Marketing Manager">
+      </div>
+      <div class="field">
+        <label class="field-label">Email</label>
+        <input class="field-input" id="cp-email" type="email" placeholder="email@eksempel.dk">
+      </div>
+      <div class="field">
+        <label class="field-label">Telefon</label>
+        <input class="field-input" id="cp-phone" placeholder="+45 00 00 00 00">
+      </div>
+      <div class="field">
+        <label class="field-label">LinkedIn URL</label>
+        <input class="field-input" id="cp-linkedin" placeholder="https://linkedin.com/in/...">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeCpModal()">Annuller</button>
+      <button class="btn-save" onclick="saveCp()">Gem</button>
+    </div>
+  </div>
+</div>
+
+<!-- LINK MODAL -->
+<div class="modal-overlay" id="linkModalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="linkModalTitle">Tilføj link</div>
+    <div class="field" style="display:flex;flex-direction:column;gap:4px">
+      <label class="field-label">Navn / beskrivelse</label>
+      <input class="field-input" id="lm-label" placeholder="f.eks. Sprint 42 board">
+    </div>
+    <div class="field" style="display:flex;flex-direction:column;gap:4px">
+      <label class="field-label">URL</label>
+      <input class="field-input" id="lm-url" type="url" placeholder="https://...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeLinkModal()">Annuller</button>
+      <button class="btn-save" onclick="saveLink()">Gem</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Ny kontakt</div>
+    <div class="field-grid">
+      <div class="field" style="grid-column:1/-1">
+        <label class="field-label">Navn</label>
+        <input class="field-input" id="m-name" placeholder="Fulde navn">
+      </div>
+      <div class="field">
+        <label class="field-label">Virksomhed</label>
+        <input class="field-input" id="m-company" placeholder="Virksomhedsnavn">
+      </div>
+      <div class="field">
+        <label class="field-label">Titel</label>
+        <input class="field-input" id="m-title" placeholder="Job titel">
+      </div>
+      <div class="field">
+        <label class="field-label">Email</label>
+        <input class="field-input" id="m-email" type="email" placeholder="email@eksempel.dk">
+      </div>
+      <div class="field">
+        <label class="field-label">Telefon</label>
+        <input class="field-input" id="m-phone" placeholder="+45 00 00 00 00">
+      </div>
+      <div class="field" style="grid-column:1/-1">
+        <label class="field-label">Status</label>
+        <select class="status-select" id="m-status">
+          <option value="lead">Lead</option>
+          <option value="prospect">Prospect</option>
+          <option value="customer">Kunde</option>
+          <option value="inactive">Inaktiv</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Annuller</button>
+      <button class="btn-save" onclick="saveContact()">Gem</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const COLORS = ['#c8f060','#60c8f0','#f060c8','#f0c860','#60f0c8','#f09060'];
+let contacts = JSON.parse(localStorage.getItem('crm_contacts') || '[]');
+let selectedId = null;
+let editingId = null;
+let currentTab = 'info';
+let currentView = 'contacts';
+
+function save() { localStorage.setItem('crm_contacts', JSON.stringify(contacts)); }
+function getContact(id) { return contacts.find(c => c.id === id); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function initials(name) { return name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+function avatarColor(name) { let h=0; for(let c of name) h=(h*31+c.charCodeAt(0))%COLORS.length; return COLORS[h]; }
+function statusTag(status) {
+  const map = { lead:'tag-lead', prospect:'tag-prospect', customer:'tag-customer', inactive:'tag-inactive' };
+  const lbl = { lead:'Lead', prospect:'Prospect', customer:'Kunde', inactive:'Inaktiv' };
+  return `<span class="tag ${map[status]||'tag-lead'}">${lbl[status]||status}</span>`;
+}
+function formatDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso+'T00:00:00');
+  return d.toLocaleDateString('da-DK', { day:'numeric', month:'short', year:'numeric' });
+}
+function isOverdue(iso) {
+  if (!iso) return false;
+  return new Date(iso+'T23:59:59') < new Date();
+}
+
+// ─── SEED DATA ────────────────────────────────────────────────────────────────
+if (!contacts.length) {
+  contacts = [
+    { id: uid(), name: 'Maria Andersen', company: 'Novo Nordisk', title: 'Head of Procurement', email: 'maria@novo.dk', phone: '+45 20 10 30 40', status: 'customer',
+      notes: [{ id: uid(), text: 'Møde afholdt – meget positiv modtagelse af vores løsning.', ts: new Date(Date.now()-86400000*3).toISOString() }],
+      tasks: [{ id: uid(), label: 'Send kontrakt til gennemsyn', due: '', done: false }, { id: uid(), label: 'Opfølgning efter demo', due: new Date(Date.now()+86400000*2).toISOString().slice(0,10), done: false }]
+    },
+    { id: uid(), name: 'Lars Vestergaard', company: 'Mærsk', title: 'IT Manager', email: 'l.vest@maersk.com', phone: '+45 30 20 10 50', status: 'lead',
+      notes: [], tasks: [{ id: uid(), label: 'Book intro-møde', due: new Date(Date.now()+86400000).toISOString().slice(0,10), done: false }]
+    },
+    { id: uid(), name: 'Sofie Holm', company: 'Ørsted', title: 'Procurement Lead', email: 'sofie.holm@orsted.dk', phone: '', status: 'prospect',
+      notes: [{ id: uid(), text: 'Interesseret i enterprise-plan. Følg op i næste uge.', ts: new Date().toISOString() }],
+      tasks: []
+    },
+  ];
+  save();
+}
+
+// ─── VIEWS ────────────────────────────────────────────────────────────────────
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.nav-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&view==='contacts')||(i===1&&view==='tasks')));
+  document.getElementById('sidebar').style.display = view === 'contacts' ? '' : 'none';
+  document.getElementById('emptyState').style.display = view === 'contacts' && !selectedId ? 'flex' : 'none';
+  document.getElementById('contactDetail').style.display = view === 'contacts' && selectedId ? 'flex' : 'none';
+  document.getElementById('tasksView').classList.toggle('active', view === 'tasks');
+  if (view === 'tasks') renderGlobalTasks();
+}
+
+// ─── CONTACT LIST ─────────────────────────────────────────────────────────────
+function renderContactList() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = contacts.filter(c => c.name.toLowerCase().includes(q) || (c.company||'').toLowerCase().includes(q));
+  document.getElementById('contactCount').textContent = filtered.length;
+  const list = document.getElementById('contactList');
+  list.innerHTML = filtered.map(c => {
+    const color = avatarColor(c.name);
+    const pendingTasks = (c.tasks||[]).filter(t=>!t.done).length;
+    const overdueTasks = (c.tasks||[]).filter(t=>!t.done && isOverdue(t.due)).length;
+    const latestNote = (c.notes||[]).slice(-1)[0];
+    const nextTask = (c.tasks||[]).filter(t=>!t.done && t.due).sort((a,b)=>a.due>b.due?1:-1)[0];
+
+    // Activity line: latest note snippet OR next task
+    let activityLine = '';
+    if (latestNote) {
+      const snippet = latestNote.text.replace(/\n/g,' ').slice(0, 48);
+      activityLine = `<div class="contact-activity">📝 ${escHtml(snippet)}${latestNote.text.length>48?'…':''}</div>`;
+    } else if (nextTask) {
+      activityLine = `<div class="contact-activity">↗ ${escHtml(nextTask.label)}</div>`;
+    }
+
+    const taskBadge = pendingTasks
+      ? `<div class="badge-pill${overdueTasks?' badge-overdue':''}">${pendingTasks} opgave${pendingTasks>1?'r':''}</div>`
+      : '';
+
+    return `<div class="contact-item${selectedId===c.id?' active':''}" onclick="selectContact('${c.id}')">
+      <div style="display:flex;align-items:flex-start;gap:12px;width:100%">
+        <div class="avatar" style="background:${color}22;color:${color};margin-top:2px">${initials(c.name)}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:6px;justify-content:space-between">
+            <div class="contact-name">${escHtml(c.company||'—')}</div>
+            ${taskBadge}
+          </div>
+          <div class="contact-company">${escHtml(c.name)}${c.title?` · ${c.title}`:''}</div>
+          ${activityLine}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── SELECT CONTACT ───────────────────────────────────────────────────────────
+function selectContact(id) {
+  selectedId = id;
+  renderContactList();
+  const c = getContact(id);
+  if (!c) return;
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('contactDetail').style.display = 'flex';
+
+  const color = avatarColor(c.name);
+  document.getElementById('detailAvatar').textContent = initials(c.name);
+  document.getElementById('detailAvatar').style.cssText = `background:${color}22;color:${color};width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:500`;
+  document.getElementById('detailName').textContent = c.name;
+  document.getElementById('detailCompany').innerHTML = `${statusTag(c.status)} &nbsp;${c.company||''}${c.title?` · ${c.title}`:''}`;
+
+  renderInfoGrid(c);
+  renderNotes(c);
+  renderTasks(c);
+  renderLinks(c);
+  renderContactPersons(c);
+  renderActivityTags(c);
+  renderLineList('resourcesList', c.resources, c.id, 'resources');
+  renderLineList('aftaleList',    c.aftale,    c.id, 'aftale');
+  loadFreetext(c);
+  // Info tab note/task lists are rendered inside renderInfoGrid
+  switchTab(currentTab);
+}
+
+function renderInfoGrid(c) {
+  // ── Stamdata fields (no status) ──
+  const fields = [
+    ['Email', c.email ? `<a href="mailto:${escAttr(c.email)}" style="color:var(--accent);text-decoration:none">${escHtml(c.email)}</a>` : '—'],
+    ['Telefon', c.phone ? `<a href="tel:${escAttr(c.phone)}" style="color:var(--accent);text-decoration:none">${escHtml(c.phone)}</a>` : '—'],
+    ['Virksomhed', escHtml(c.company||'—')],
+    ['Titel', escHtml(c.title||'—')],
+  ];
+  document.getElementById('infoGrid').innerHTML = fields.map(([l,v])=>`
+    <div class="field">
+      <div class="field-label">${l}</div>
+      <div class="field-value">${v}</div>
+    </div>`).join('');
+
+  // ── Quick links block ──
+  const LINK_SERVICES = [
+    { key: 'jira',       label: 'Jira',       icon: 'J',  cls: 'jira-icon' },
+    { key: 'sharepoint', label: 'SharePoint',  icon: 'S',  cls: 'sp-icon'  },
+    { key: 'certinia',   label: 'Certinia',    icon: 'C',  cls: 'cert-icon'},
+    { key: 'juro',       label: 'Juro',        icon: 'Ju', cls: 'juro-icon'},
+  ];
+  const linkRows = LINK_SERVICES.map(svc => {
+    const links = ((c.links||{})[svc.key]||[]);
+    if (!links.length) return `
+      <div class="quick-link-row">
+        <div class="quick-link-icon ${svc.cls}">${svc.icon}</div>
+        <span class="quick-link-name">${svc.label}</span>
+        <span class="quick-link-empty">Ingen links</span>
+        <button class="quick-link-add" onclick="openLinkModal('${svc.key}');switchTab('links')">+ Tilføj</button>
+      </div>`;
+    return links.map((l, i) => `
+      <div class="quick-link-row">
+        ${i === 0
+          ? `<div class="quick-link-icon ${svc.cls}">${svc.icon}</div><span class="quick-link-name">${svc.label}</span>`
+          : `<div class="quick-link-icon" style="background:none"></div><span class="quick-link-name" style="color:transparent">·</span>`}
+        <a href="${escAttr(l.url)}" target="_blank" rel="noopener" class="quick-link-url">${escHtml(l.label||l.url)}</a>
+        <span class="quick-link-open">↗</span>
+      </div>`).join('');
+  }).join('');
+  const qlEl = document.getElementById('quickLinksBlock');
+  if (qlEl) qlEl.innerHTML = `<div class="quick-links-table">${linkRows}</div>`;
+
+  // ── Activity feed – no links section ──
+  const notes     = (c.notes||[]).slice().sort((a,b) => new Date(b.ts)-new Date(a.ts));
+  const overdue   = (c.tasks||[]).filter(t => !t.done && isOverdue(t.due)).sort((a,b)=>a.due>b.due?1:-1);
+  const openTasks = (c.tasks||[]).filter(t => !t.done && !isOverdue(t.due)).sort((a,b)=> !a.due ? 1 : !b.due ? -1 : a.due>b.due?1:-1);
+  const doneTasks = (c.tasks||[]).filter(t =>  t.done);
+
+  const feedEl = document.getElementById('activityFeed');
+
+  function feedSection(title, colorVar, items, renderFn, emptyText, extraBtn) {
+    const count = items.length;
+    const countBadge = count ? `<span class="feed-section-count" style="background:${colorVar}18;color:${colorVar}">${count}</span>` : '';
+    const body = count
+      ? `<div class="feed-section-body">${items.map(renderFn).join('')}</div>`
+      : `<div class="feed-section-body"><div class="feed-empty">${emptyText}</div></div>`;
+    return `<div class="feed-section">
+      <div class="feed-section-header" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span class="feed-section-title">${title}</span>${countBadge}
+        ${extraBtn||''}
+        <span class="feed-section-chevron">›</span>
+      </div>${body}</div>`;
+  }
+
+  const noteHtml = n => `<div class="feed-item">
+    <div class="feed-dot feed-dot-note"></div>
+    <div class="feed-body">
+      <div class="feed-top">
+        <div class="feed-title">${escHtml(n.text.replace(/\n/g,' ').slice(0,72))}${n.text.length>72?'…':''}</div>
+        <div class="feed-time">${timeAgo(n.ts)}</div>
+      </div>
+    </div>
+  </div>`;
+
+  const overdueHtml = t => `<div class="feed-item">
+    <div class="feed-dot feed-dot-overdue" style="cursor:pointer" onclick="toggleTask('${c.id}','${t.id}')" title="Markér som udført"></div>
+    <div class="feed-body">
+      <div class="feed-top"><div class="feed-title">${escHtml(t.label)}</div></div>
+      <div class="feed-sub" style="color:var(--danger)">Deadline var ${t.due ? formatDate(t.due) : '—'}</div>
+    </div>
+  </div>`;
+
+  const taskHtml = t => `<div class="feed-item" style="align-items:center">
+    <div class="task-check" onclick="toggleTask('${c.id}','${t.id}')" style="margin-top:0;flex-shrink:0"></div>
+    <div class="feed-body">
+      <div class="feed-top"><div class="feed-title">${escHtml(t.label)}</div>
+      ${t.due?`<div class="feed-time">${formatDate(t.due)}</div>`:''}
+      </div>
+    </div>
+  </div>`;
+
+  const doneHtml = t => `<div class="feed-item" style="align-items:center">
+    <div class="task-check checked" onclick="toggleTask('${c.id}','${t.id}')" style="margin-top:0;flex-shrink:0"></div>
+    <div class="feed-body">
+      <div class="feed-top"><div class="feed-title" style="color:var(--muted);text-decoration:line-through">${escHtml(t.label)}</div></div>
+    </div>
+  </div>`;
+
+  const addTaskBtn = `<button class="plus-btn" style="margin-left:auto;margin-right:4px" onclick="event.stopPropagation();toggleFeedTaskComposer()" title="Tilføj opgave">＋</button>`;
+
+  const openTaskSection = feedSection('Åbne opgaver', 'var(--accent2)', openTasks, taskHtml, 'Ingen åbne opgaver.', addTaskBtn);
+
+  const taskComposerHtml = `<div id="feedTaskComposer" style="display:none;padding:10px 12px;border-top:1px solid var(--border);background:var(--surface)">
+    <div style="display:flex;gap:8px;align-items:center">
+      <input class="field-input" type="text" id="feedTaskInput" placeholder="Ny opgave..." style="flex:1" onkeydown="if(event.key==='Enter')addFeedTask();if(event.key==='Escape')toggleFeedTaskComposer()">
+      <input class="task-date-input" type="date" id="feedTaskDate">
+      <button class="btn-save" onclick="addFeedTask()">Tilføj</button>
+    </div>
+  </div>`;
+
+  // Inject composer into open tasks section
+  const openTaskSectionWithComposer = openTaskSection.replace('</div>', taskComposerHtml + '</div>');
+
+  const sections = [
+    overdue.length ? feedSection('Overskredet', 'var(--danger)', overdue, overdueHtml, '') : '',
+    openTaskSectionWithComposer,
+    feedSection('Afsluttet', 'var(--muted)', doneTasks, doneHtml, 'Ingen afsluttede opgaver.'),
+  ].filter(Boolean).join('');
+
+  feedEl.innerHTML = `<div class="feed-grouped">${sections}</div>`;
+
+  // ── Inline notes on info tab ──
+  renderInfoNotes(c);
+  renderInfoTasks(c);
+}
+
+function timeAgo(iso) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const m = Math.floor(diff/60000);
+  if (m < 1) return 'lige nu';
+  if (m < 60) return `${m} min. siden`;
+  const h = Math.floor(m/60);
+  if (h < 24) return `${h} time${h>1?'r':''} siden`;
+  const d = Math.floor(h/24);
+  if (d < 7) return `${d} dag${d>1?'e':''} siden`;
+  const w = Math.floor(d/7);
+  return `${w} uge${w>1?'r':''} siden`;
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  const tabNames = ['info','notes','tasks','links'];
+  document.querySelectorAll('.detail-tab').forEach((t,i)=>t.classList.toggle('active', tabNames[i]===tab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+// ─── NOTES ────────────────────────────────────────────────────────────────────
+function renderNotes(c) {
+  const list = document.getElementById('notesList');
+  const notes = (c.notes||[]).slice().reverse();
+  list.innerHTML = notes.length ? notes.map(n=>`
+    <div class="note-item">
+      <div class="note-timestamp">${new Date(n.ts).toLocaleString('da-DK',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+      <div class="note-text">${escHtml(n.text)}</div>
+      <button class="note-delete" onclick="deleteNote('${c.id}','${n.id}')">✕</button>
+    </div>`).join('') : '<p style="color:var(--muted);font-size:0.8rem;padding:8px 0">Ingen noter endnu.</p>';
+}
+
+function addNote() {
+  const text = document.getElementById('noteInput').value.trim();
+  if (!text || !selectedId) return;
+  const c = getContact(selectedId);
+  if (!c.notes) c.notes = [];
+  c.notes.push({ id: uid(), text, ts: new Date().toISOString() });
+  save(); renderNotes(c); renderInfoGrid(c); renderContactList();
+  document.getElementById('noteInput').value = '';
+}
+
+function deleteNote(cid, nid) {
+  const c = getContact(cid);
+  c.notes = c.notes.filter(n=>n.id!==nid);
+  save(); renderNotes(c); renderInfoGrid(c); renderContactList();
+}
+
+// ─── TASKS ────────────────────────────────────────────────────────────────────
+function renderTasks(c) {
+  const list = document.getElementById('tasksList');
+  const tasks = c.tasks||[];
+  list.innerHTML = tasks.length ? tasks.map(t=>`
+    <div class="task-item${t.done?' done':''}">
+      <div class="task-check${t.done?' checked':''}" onclick="toggleTask('${c.id}','${t.id}')"></div>
+      <span class="task-label">${escHtml(t.label)}</span>
+      ${t.due?`<span class="task-due${isOverdue(t.due)&&!t.done?' overdue':''}">${formatDate(t.due)}</span>`:''}
+      <button class="task-delete" onclick="deleteTask('${c.id}','${t.id}')">✕</button>
+    </div>`).join('') : '<p class="no-tasks">Ingen opgaver.</p>';
+}
+
+function addTask() {
+  const label = document.getElementById('taskInput').value.trim();
+  if (!label || !selectedId) return;
+  const due = document.getElementById('taskDate').value;
+  const c = getContact(selectedId);
+  if (!c.tasks) c.tasks = [];
+  c.tasks.push({ id: uid(), label, due, done: false });
+  save(); renderTasks(c); renderInfoGrid(c); renderContactList();
+  document.getElementById('taskInput').value = '';
+  document.getElementById('taskDate').value = '';
+}
+
+function toggleTask(cid, tid) {
+  const c = getContact(cid);
+  const t = c.tasks.find(t=>t.id===tid);
+  if (t) {
+    t.done = !t.done; save(); renderTasks(c);
+    if (cid === selectedId) { renderInfoGrid(c); }
+    renderContactList();
+    if (currentView==='tasks') renderGlobalTasks();
+  }
+}
+
+function deleteTask(cid, tid) {
+  const c = getContact(cid);
+  c.tasks = c.tasks.filter(t=>t.id!==tid);
+  save(); renderTasks(c);
+  if (cid === selectedId) renderInfoGrid(c);
+  renderContactList();
+  if (currentView==='tasks') renderGlobalTasks();
+}
+
+// ─── GLOBAL TASKS ─────────────────────────────────────────────────────────────
+function renderGlobalTasks() {
+  const today = new Date().toISOString().slice(0,10);
+  const all = [];
+  contacts.forEach(c => (c.tasks||[]).forEach(t => all.push({...t, contactName: c.name, contactId: c.id})));
+
+  const overdue = all.filter(t=>!t.done && t.due && t.due < today);
+  const todayTasks = all.filter(t=>!t.done && t.due === today);
+  const upcoming = all.filter(t=>!t.done && (!t.due || t.due > today));
+  const done = all.filter(t=>t.done);
+
+  function taskHtml(t) {
+    return `<div class="task-item${t.done?' done':''}">
+      <div class="task-check${t.done?' checked':''}" onclick="toggleTask('${t.contactId}','${t.id}')"></div>
+      <span class="task-label">${escHtml(t.label)}</span>
+      <span style="font-size:0.72rem;color:var(--muted)">${t.contactName}</span>
+      ${t.due?`<span class="task-due${isOverdue(t.due)&&!t.done?' overdue':''}">${formatDate(t.due)}</span>`:''}
+      <button class="task-delete" onclick="deleteTask('${t.contactId}','${t.id}')">✕</button>
+    </div>`;
+  }
+
+  const sections = [];
+  if (overdue.length) sections.push(`<div class="section-title" style="color:var(--danger)">Overskredet</div><div class="tasks-group">${overdue.map(taskHtml).join('')}</div>`);
+  if (todayTasks.length) sections.push(`<div class="section-title">I dag</div><div class="tasks-group">${todayTasks.map(taskHtml).join('')}</div>`);
+  if (upcoming.length) sections.push(`<div class="section-title">Kommende</div><div class="tasks-group">${upcoming.map(taskHtml).join('')}</div>`);
+  if (done.length) sections.push(`<div class="section-title">Afsluttet</div><div class="tasks-group">${done.map(taskHtml).join('')}</div>`);
+  if (!all.length) sections.push('<p class="no-tasks">Ingen opgaver oprettet endnu.</p>');
+
+  document.getElementById('globalTasksContainer').innerHTML = `<div style="display:flex;flex-direction:column;gap:16px">${sections.join('')}</div>`;
+}
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Ny kontakt';
+  ['name','company','title','email','phone'].forEach(f => document.getElementById('m-'+f).value = '');
+  document.getElementById('m-status').value = 'lead';
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('m-name').focus(), 50);
+}
+
+function openEditModal() {
+  const c = getContact(selectedId);
+  if (!c) return;
+  editingId = c.id;
+  document.getElementById('modalTitle').textContent = 'Rediger kontakt';
+  document.getElementById('m-name').value = c.name;
+  document.getElementById('m-company').value = c.company||'';
+  document.getElementById('m-title').value = c.title||'';
+  document.getElementById('m-email').value = c.email||'';
+  document.getElementById('m-phone').value = c.phone||'';
+  document.getElementById('m-status').value = c.status||'lead';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+function saveContact() {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) { document.getElementById('m-name').focus(); return; }
+  const data = {
+    name, company: document.getElementById('m-company').value.trim(),
+    title: document.getElementById('m-title').value.trim(),
+    email: document.getElementById('m-email').value.trim(),
+    phone: document.getElementById('m-phone').value.trim(),
+    status: document.getElementById('m-status').value,
+  };
+  if (editingId) {
+    const c = getContact(editingId);
+    Object.assign(c, data);
+    save(); renderContactList(); selectContact(editingId);
+  } else {
+    const c = { id: uid(), notes: [], tasks: [], ...data };
+    contacts.unshift(c);
+    save(); renderContactList(); selectContact(c.id);
+  }
+  closeModal();
+}
+
+function deleteContact() {
+  if (!selectedId) return;
+  const c = getContact(selectedId);
+  if (!confirm(`Slet "${c.name}"?`)) return;
+  contacts = contacts.filter(x=>x.id!==selectedId);
+  selectedId = null;
+  save(); renderContactList();
+  document.getElementById('contactDetail').style.display = 'none';
+  document.getElementById('emptyState').style.display = 'flex';
+}
+
+// ─── LINKS ────────────────────────────────────────────────────────────────────
+let linkModalType = null;
+
+const LINK_META = {
+  jira:       { label: 'Jira',       iconClass: 'jira-icon', icon: 'J'  },
+  sharepoint: { label: 'SharePoint', iconClass: 'sp-icon',   icon: 'S'  },
+  certinia:   { label: 'Certinia',   iconClass: 'cert-icon', icon: 'C'  },
+  juro:       { label: 'Juro',       iconClass: 'juro-icon', icon: 'Ju' },
+};
+
+function renderLinks(c) {
+  ['jira','sharepoint','certinia','juro'].forEach(type => {
+    const links = (c.links||{})[type]||[];
+    const el = document.getElementById('links-'+type);
+    if (!el) return;
+    el.innerHTML = links.length ? links.map(l=>`
+      <div class="link-item">
+        <span class="link-icon">⇗</span>
+        <span class="link-label">${escHtml(l.label||l.url)}</span>
+        <a class="link-open" href="${escAttr(l.url)}" target="_blank" rel="noopener">Åbn ↗</a>
+        <button class="link-delete" onclick="deleteLink('${c.id}','${type}','${l.id}')">✕</button>
+      </div>`).join('')
+    : `<div class="links-empty">Ingen links endnu.</div>`;
+  });
+}
+
+function openLinkModal(type) {
+  linkModalType = type;
+  const meta = LINK_META[type];
+  document.getElementById('linkModalTitle').textContent = `Tilføj ${meta.label}-link`;
+  document.getElementById('lm-label').value = '';
+  document.getElementById('lm-url').value = '';
+  document.getElementById('linkModalOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('lm-label').focus(), 50);
+}
+
+function closeLinkModal() {
+  document.getElementById('linkModalOverlay').classList.remove('open');
+}
+
+function saveLink() {
+  const label = document.getElementById('lm-label').value.trim();
+  const url = document.getElementById('lm-url').value.trim();
+  if (!url || !selectedId) { document.getElementById('lm-url').focus(); return; }
+  const c = getContact(selectedId);
+  if (!c.links) c.links = {};
+  if (!c.links[linkModalType]) c.links[linkModalType] = [];
+  c.links[linkModalType].push({ id: uid(), label, url });
+  save(); renderLinks(c); renderInfoGrid(c); closeLinkModal();
+}
+
+function deleteLink(cid, type, lid) {
+  const c = getContact(cid);
+  if (c.links && c.links[type]) {
+    c.links[type] = c.links[type].filter(l=>l.id!==lid);
+    save(); renderLinks(c); renderInfoGrid(c);
+  }
+}
+
+function escAttr(s) { return (s||'').replace(/"/g,'&quot;'); }
+
+document.getElementById('linkModalOverlay').addEventListener('click', e => { if (e.target===e.currentTarget) closeLinkModal(); });
+document.getElementById('cpModalOverlay').addEventListener('click', e => { if (e.target===e.currentTarget) closeCpModal(); });
+
+// ─── ESC KEY ──────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeLinkModal(); closeCpModal(); }
+});
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target===e.currentTarget) closeModal(); });
+
+// ─── CONTACT PERSONS ──────────────────────────────────────────────────────────
+let cpEditingId = null;
+
+function renderContactPersons(c) {
+  const persons = c.contactPersons || [];
+  const el = document.getElementById('contactPersonsList');
+  if (!el) return;
+  el.innerHTML = persons.map(p => {
+    const color = avatarColor(p.name||'?');
+    const subParts = [p.title, p.email, p.phone].filter(Boolean);
+    return `<div class="cp-item">
+      <div class="cp-avatar" style="background:${color}22;color:${color}">${initials(p.name||'?')}</div>
+      <div class="cp-info">
+        <div class="cp-name">${escHtml(p.name||'')}</div>
+        <div class="cp-sub">${subParts.map(escHtml).join(' · ')}${p.linkedin?` · <a href="${escAttr(p.linkedin)}" target="_blank" rel="noopener" style="color:var(--accent)">LinkedIn ↗</a>`:''}</div>
+      </div>
+      <div class="cp-actions">
+        <button class="cp-btn edit-btn" onclick="openContactPersonModal('${c.id}','${p.id}')">Rediger</button>
+        <button class="cp-btn del" onclick="deleteCp('${c.id}','${p.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openContactPersonModal(cid, pid) {
+  cpEditingId = pid || null;
+  const c = getContact(cid || selectedId);
+  const p = pid ? (c.contactPersons||[]).find(x=>x.id===pid) : null;
+  document.getElementById('cpModalTitle').textContent = p ? 'Rediger kontaktperson' : 'Tilføj kontaktperson';
+  document.getElementById('cp-name').value    = p ? p.name    : '';
+  document.getElementById('cp-title').value   = p ? p.title   : '';
+  document.getElementById('cp-email').value   = p ? p.email   : '';
+  document.getElementById('cp-phone').value   = p ? p.phone   : '';
+  document.getElementById('cp-linkedin').value= p ? p.linkedin: '';
+  document.getElementById('cpModalOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('cp-name').focus(), 50);
+}
+
+function closeCpModal() { document.getElementById('cpModalOverlay').classList.remove('open'); }
+
+function saveCp() {
+  const name = document.getElementById('cp-name').value.trim();
+  if (!name) { document.getElementById('cp-name').focus(); return; }
+  const c = getContact(selectedId);
+  if (!c.contactPersons) c.contactPersons = [];
+  const data = {
+    name, title: document.getElementById('cp-title').value.trim(),
+    email: document.getElementById('cp-email').value.trim(),
+    phone: document.getElementById('cp-phone').value.trim(),
+    linkedin: document.getElementById('cp-linkedin').value.trim(),
+  };
+  if (cpEditingId) {
+    const p = c.contactPersons.find(x=>x.id===cpEditingId);
+    if (p) Object.assign(p, data);
+  } else {
+    c.contactPersons.push({ id: uid(), ...data });
+  }
+  save(); renderContactPersons(c); closeCpModal();
+}
+
+function deleteCp(cid, pid) {
+  const c = getContact(cid);
+  c.contactPersons = (c.contactPersons||[]).filter(p=>p.id!==pid);
+  save(); renderContactPersons(c);
+}
+
+// ─── ACTIVITY TAGS ────────────────────────────────────────────────────────────
+function renderActivityTags(c) {
+  const el = document.getElementById('activityTagList');
+  if (!el) return;
+  const tags = c.activityTags || [];
+  el.innerHTML = tags.map(t=>`
+    <span class="act-tag">${escHtml(t)}<button onclick="removeTag('${escAttr(t)}')" title="Fjern">✕</button></span>
+  `).join('');
+}
+
+function handleTagKey(e) {
+  if (e.key !== ',' && e.key !== 'Enter') return;
+  e.preventDefault();
+  const val = e.target.value.replace(/,/g,'').trim();
+  if (!val || !selectedId) return;
+  const c = getContact(selectedId);
+  if (!c.activityTags) c.activityTags = [];
+  if (!c.activityTags.includes(val)) {
+    c.activityTags.push(val);
+    save(); renderActivityTags(c);
+  }
+  e.target.value = '';
+}
+
+function removeTag(tag) {
+  const c = getContact(selectedId);
+  c.activityTags = (c.activityTags||[]).filter(t=>t!==tag);
+  save(); renderActivityTags(c);
+}
+
+// ─── LINE LISTS (ressourcer + aftaleramme) ────────────────────────────────────
+function renderLineList(listId, items, cid, field) {
+  const el = document.getElementById(listId);
+  if (!el) return;
+  el.innerHTML = (items||[]).map((item, i) => `
+    <div class="linelist-item" id="${listId}-item-${i}">
+      <span id="${listId}-text-${i}">${escHtml(item)}</span>
+      <button class="linelist-btn edit-btn" onclick="editLineItem('${listId}',${i},'${field}')" title="Rediger">✎</button>
+      <button class="linelist-btn" onclick="deleteLineItem('${cid}','${field}',${i})" title="Slet">✕</button>
+    </div>`).join('');
+
+  // Wire up Enter key for the input below
+  const inputId = field === 'resources' ? 'resourceInput' : 'aftaleInput';
+  const inp = document.getElementById(inputId);
+  if (inp && !inp._wired) {
+    inp._wired = true;
+    inp.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const val = inp.value.trim();
+      if (!val || !selectedId) return;
+      const c2 = getContact(selectedId);
+      if (!c2[field]) c2[field] = [];
+      c2[field].push(val);
+      save(); renderLineList(listId, c2[field], c2.id, field);
+      inp.value = '';
+    });
+  }
+}
+
+function editLineItem(listId, idx, field) {
+  const c = getContact(selectedId);
+  const items = c[field] || [];
+  const textEl = document.getElementById(`${listId}-text-${idx}`);
+  if (!textEl) return;
+  const current = items[idx];
+  textEl.outerHTML = `<input class="edit-inline" id="${listId}-edit-${idx}" value="${escAttr(current)}"
+    onblur="saveLineEdit('${listId}',${idx},'${field}')"
+    onkeydown="if(event.key==='Enter')saveLineEdit('${listId}',${idx},'${field}')">`;
+  document.getElementById(`${listId}-edit-${idx}`)?.focus();
+}
+
+function saveLineEdit(listId, idx, field) {
+  const inp = document.getElementById(`${listId}-edit-${idx}`);
+  if (!inp) return;
+  const val = inp.value.trim();
+  const c = getContact(selectedId);
+  if (val) c[field][idx] = val;
+  save();
+  renderLineList(listId, c[field], c.id, field);
+}
+
+function deleteLineItem(cid, field, idx) {
+  const c = getContact(cid);
+  c[field] = (c[field]||[]).filter((_,i)=>i!==idx);
+  const listId = field === 'resources' ? 'resourcesList' : 'aftaleList';
+  save(); renderLineList(listId, c[field], c.id, field);
+}
+
+// ─── INFO-TAB NOTES ───────────────────────────────────────────────────────────
+function renderInfoNotes(c) {
+  const el = document.getElementById('infoNotesList');
+  if (!el) return;
+  const notes = (c.notes||[]).slice().reverse();
+
+  if (!notes.length) {
+    el.innerHTML = '<p style="color:var(--muted2);font-size:0.78rem;padding:4px 0">Ingen noter endnu.</p>';
+    return;
+  }
+
+  const LIMIT = 3;
+  const visible = notes.slice(0, LIMIT);
+  const hidden  = notes.slice(LIMIT);
+
+  const noteHtml = (n, collapsible) => `
+    <div class="note-item${collapsible ? ' note-collapsible' : ''}">
+      <div class="note-header-row" ${collapsible ? `onclick="this.parentElement.classList.toggle('expanded')"` : ''}>
+        <div class="note-timestamp">${new Date(n.ts).toLocaleString('da-DK',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+        ${collapsible ? '<span class="note-chevron">›</span>' : ''}
+      </div>
+      <div class="note-text">${escHtml(n.text)}</div>
+      <button class="note-delete" onclick="deleteNote('${c.id}','${n.id}')">✕</button>
+    </div>`;
+
+  const visibleHtml = visible.map(n => noteHtml(n, n.text.length > 80)).join('');
+
+  const seeAllBtn = `<button class="see-all-notes-btn" onclick="switchTab('notes')">
+    Se alle noter ${notes.length > LIMIT ? `(${notes.length})` : ''} →
+  </button>`;
+
+  el.innerHTML = visibleHtml + seeAllBtn;
+}
+
+function toggleInfoNoteComposer() {
+  const el = document.getElementById('infoNoteComposer');
+  const open = el.style.display === 'none';
+  el.style.display = open ? 'block' : 'none';
+  if (open) setTimeout(()=>document.getElementById('infoNoteInput').focus(), 50);
+}
+
+function addInfoNote() {
+  const text = document.getElementById('infoNoteInput').value.trim();
+  if (!text || !selectedId) return;
+  const c = getContact(selectedId);
+  if (!c.notes) c.notes = [];
+  c.notes.push({ id: uid(), text, ts: new Date().toISOString() });
+  save();
+  renderInfoNotes(c);
+  renderInfoGrid(c);
+  renderNotes(c);
+  renderContactList();
+  document.getElementById('infoNoteInput').value = '';
+  toggleInfoNoteComposer();
+}
+
+// ─── INFO-TAB TASKS ───────────────────────────────────────────────────────────
+function renderInfoTasks(c) {
+  const el = document.getElementById('infoTasksList');
+  if (!el) return;
+  const tasks = c.tasks||[];
+  el.innerHTML = tasks.length ? tasks.map(t=>`
+    <div class="task-item${t.done?' done':''}">
+      <div class="task-check${t.done?' checked':''}" onclick="toggleTask('${c.id}','${t.id}')"></div>
+      <span class="task-label">${escHtml(t.label)}</span>
+      ${t.due?`<span class="task-due${isOverdue(t.due)&&!t.done?' overdue':''}">${formatDate(t.due)}</span>`:''}
+    </div>`).join('')
+    : '<p style="color:var(--muted2);font-size:0.78rem;padding:4px 0">Ingen opgaver endnu.</p>';
+}
+
+function toggleInfoTaskComposer() {
+  // kept for backwards compat but no longer used
+}
+
+function toggleFeedTaskComposer() {
+  const el = document.getElementById('feedTaskComposer');
+  if (!el) return;
+  const open = el.style.display === 'none';
+  el.style.display = open ? 'block' : 'none';
+  if (open) setTimeout(()=>document.getElementById('feedTaskInput')?.focus(), 50);
+}
+
+function addFeedTask() {
+  const label = document.getElementById('feedTaskInput')?.value.trim();
+  if (!label || !selectedId) return;
+  const due = document.getElementById('feedTaskDate')?.value || '';
+  const c = getContact(selectedId);
+  if (!c.tasks) c.tasks = [];
+  c.tasks.push({ id: uid(), label, due, done: false });
+  save();
+  renderInfoGrid(c);
+  renderTasks(c);
+  renderContactList();
+  if (document.getElementById('feedTaskInput')) document.getElementById('feedTaskInput').value = '';
+  if (document.getElementById('feedTaskDate'))  document.getElementById('feedTaskDate').value  = '';
+  toggleFeedTaskComposer();
+}
+
+function addInfoTask() {
+  const label = document.getElementById('infoTaskInput').value.trim();
+  if (!label || !selectedId) return;
+  const due = document.getElementById('infoTaskDate').value;
+  const c = getContact(selectedId);
+  if (!c.tasks) c.tasks = [];
+  c.tasks.push({ id: uid(), label, due, done: false });
+  save();
+  renderInfoTasks(c);
+  renderInfoGrid(c);
+  renderTasks(c);
+  renderContactList();
+  document.getElementById('infoTaskInput').value = '';
+  document.getElementById('infoTaskDate').value = '';
+  toggleInfoTaskComposer();
+}
+
+// ─── SHOW/HIDE LINE INPUTS ────────────────────────────────────────────────────
+function showLineInput(field) {
+  const wrapId = field === 'resources' ? 'resourcesInputWrap' : 'aftaleInputWrap';
+  const inputId = field === 'resources' ? 'resourceInput' : 'aftaleInput';
+  const wrap = document.getElementById(wrapId);
+  const inp  = document.getElementById(inputId);
+  wrap.style.display = 'block';
+  inp.focus();
+  // Wire events once
+  if (!inp._wired) {
+    inp._wired = true;
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const val = inp.value.trim();
+        if (val && selectedId) {
+          const c = getContact(selectedId);
+          if (!c[field]) c[field] = [];
+          c[field].push(val);
+          const listId = field === 'resources' ? 'resourcesList' : 'aftaleList';
+          save(); renderLineList(listId, c[field], c.id, field);
+          inp.value = '';
+        }
+        wrap.style.display = 'none';
+      }
+      if (e.key === 'Escape') { inp.value = ''; wrap.style.display = 'none'; }
+    });
+  }
+}
+
+function showTagInput() {
+  const wrap = document.getElementById('tagInputWrap');
+  const inp  = document.getElementById('activityTagInput');
+  wrap.style.display = 'block';
+  inp.focus();
+  if (!inp._wired) {
+    inp._wired = true;
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        const val = inp.value.replace(/,/g,'').trim();
+        if (val && selectedId) {
+          const c = getContact(selectedId);
+          if (!c.activityTags) c.activityTags = [];
+          if (!c.activityTags.includes(val)) {
+            c.activityTags.push(val);
+            save(); renderActivityTags(c);
+          }
+        }
+        inp.value = '';
+        wrap.style.display = 'none';
+      }
+      if (e.key === 'Escape') { inp.value = ''; wrap.style.display = 'none'; }
+    });
+  }
+}
+function loadFreetext(c) {
+  const el = document.getElementById('freetextArea');
+  if (el) el.value = c.freetext || '';
+}
+
+function saveFreetext() {
+  const el = document.getElementById('freetextArea');
+  if (!el || !selectedId) return;
+  const c = getContact(selectedId);
+  c.freetext = el.value;
+  save();
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+renderContactList();
+</script>
+</body>
+</html>
